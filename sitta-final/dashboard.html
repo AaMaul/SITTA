@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — SITTA UT</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="navbar-in">
+    <div class="nav-brand">📚 <span class="badge">SITTA</span> Universitas Terbuka Bandung</div>
+    <ul class="nav-menu">
+      <li><a href="dashboard.html" class="aktif">🏠 Dashboard</a></li>
+      <li><a href="stok.html">📦 Informasi Bahan Ajar</a></li>
+      <li><a href="tracking.html">🚚 Tracking Pengiriman</a></li>
+      <li class="dropdown">
+        <button onclick="toggleDropdown(this)">📊 Laporan ▾</button>
+        <div class="dropdown-menu">
+          <a href="#">📈 Monitoring Progress DO Bahan Ajar</a>
+          <a href="#">📋 Rekap Bahan Ajar</a>
+        </div>
+      </li>
+      <li><a href="#">🕐 Histori Transaksi Bahan Ajar</a></li>
+      <li><button class="nav-logout" onclick="logout()">🚪 Keluar</button></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="page-wrap">
+
+  <!-- Greeting berdasarkan waktu lokal -->
+  <section class="greeting" id="greetingBox">
+    <div>
+      <h2 id="gTeks">Selamat Datang</h2>
+      <p class="sub" id="gNama">…</p>
+      <p class="jam" id="gJam">…</p>
+    </div>
+    <div class="greeting-ikon" id="gIkon">👋</div>
+  </section>
+
+  <!-- Statistik ringkasan -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="label">Total Stok Bahan Ajar</div>
+      <div class="val" id="statStok">—</div>
+    </div>
+    <div class="stat-card kuning">
+      <div class="label">DO Terdaftar</div>
+      <div class="val" id="statDO">—</div>
+    </div>
+    <div class="stat-card biru">
+      <div class="label">Jumlah Judul</div>
+      <div class="val" id="statJudul">—</div>
+    </div>
+    <div class="stat-card" style="border-left-color:#9F7AEA;">
+      <div class="label">Pengguna Aktif</div>
+      <div class="val" style="color:#553C9A;" id="statUser">—</div>
+    </div>
+  </div>
+
+  <!-- Menu navigasi cepat -->
+  <div style="margin-bottom:16px;">
+    <p style="font-size:.85rem; color:#718096; font-weight:600; text-transform:uppercase; letter-spacing:.5px;">Menu Utama</p>
+  </div>
+  <div class="menu-grid">
+    <a href="stok.html" class="menu-card">
+      <div class="mico">📦</div>
+      <h3>Informasi Bahan Ajar</h3>
+      <p>Lihat dan kelola stok</p>
+    </a>
+    <a href="tracking.html" class="menu-card">
+      <div class="mico">🚚</div>
+      <h3>Tracking Pengiriman</h3>
+      <p>Lacak status Delivery Order</p>
+    </a>
+    <a href="#" class="menu-card">
+      <div class="mico">📈</div>
+      <h3>Monitoring DO</h3>
+      <p>Progress Delivery Order</p>
+    </a>
+    <a href="#" class="menu-card">
+      <div class="mico">📋</div>
+      <h3>Rekap Bahan Ajar</h3>
+      <p>Laporan rekap tiras</p>
+    </a>
+    <a href="#" class="menu-card">
+      <div class="mico">🕐</div>
+      <h3>Histori Transaksi</h3>
+      <p>Riwayat transaksi bahan ajar</p>
+    </a>
+  </div>
+
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/script.js"></script>
+<script>
+  /* Cek sesi */
+  var raw = sessionStorage.getItem("userLogin");
+  if (!raw) window.location.href = "index.html";
+  var user = JSON.parse(raw);
+
+  /* Tampilkan greeting */
+  function tampilGreeting() {
+    var g  = getGreeting();
+    var now = new Date();
+    var opt = { weekday:"long", year:"numeric", month:"long", day:"numeric" };
+    document.getElementById("gTeks").textContent = g.teks + ", " + user.nama + "!";
+    document.getElementById("gIkon").textContent = g.ikon;
+    document.getElementById("gNama").textContent = "Role: " + user.role + " — " + user.lokasi;
+    document.getElementById("gJam").textContent  =
+      now.toLocaleDateString("id-ID", opt) + " | " + now.toLocaleTimeString("id-ID");
+  }
+  tampilGreeting();
+  setInterval(tampilGreeting, 1000);
+
+  /* Statistik dari data dummy */
+  var totalStok = dataBahanAjar.reduce(function(s,i){ return s + i.stok; }, 0);
+  document.getElementById("statStok").textContent  = totalStok.toLocaleString("id-ID");
+  document.getElementById("statDO").textContent    = Object.keys(dataTracking).length;
+  document.getElementById("statJudul").textContent = dataBahanAjar.length;
+  document.getElementById("statUser").textContent  = dataPengguna.length;
+</script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tracking Pengiriman — SITTA UT</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="navbar-in">
+    <div class="nav-brand">📚 <span class="badge">SITTA</span> Universitas Terbuka Bandung</div>
+    <ul class="nav-menu">
+      <li><a href="dashboard.html">🏠 Dashboard</a></li>
+      <li><a href="stok.html">📦 Informasi Bahan Ajar</a></li>
+      <li><a href="tracking.html" class="aktif">🚚 Tracking Pengiriman</a></li>
+      <li class="dropdown">
+        <button onclick="toggleDropdown(this)">📊 Laporan ▾</button>
+        <div class="dropdown-menu">
+          <a href="#">📈 Monitoring Progress DO Bahan Ajar</a>
+          <a href="#">📋 Rekap Bahan Ajar</a>
+        </div>
+      </li>
+      <li><a href="#">🕐 Histori Transaksi Bahan Ajar</a></li>
+      <li><button class="nav-logout" onclick="logout()">🚪 Keluar</button></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="page-wrap">
+
+  <header class="page-head">
+    <h1>🚚 Tracking Pengiriman</h1>
+    <p>Lacak status pengiriman Delivery Order bahan ajar</p>
+  </header>
+
+  <!-- Form Pencarian -->
+  <div class="cari-card">
+    <h2>Cari Nomor Delivery Order</h2>
+    <div class="cari-row">
+      <input type="text" id="inputDO" placeholder="Masukkan Nomor DO (cth: 2023001234)" />
+      <button class="btn-primer" onclick="cariDO()" style="width:auto; padding:12px 26px;">
+        🔍 Cari
+      </button>
+    </div>
+    <div id="alert-cari" style="margin-top:12px;"></div>
+    <p style="font-size:.79rem; color:#718096; margin-top:10px;">
+      💡 Tersedia: <strong>2023001234</strong> &nbsp;|&nbsp; <strong>2023005678</strong>
+    </p>
+  </div>
+
+  <!-- Hasil tracking -->
+  <section id="hasilTracking" style="display:none;" aria-live="polite"></section>
+
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/script.js"></script>
+<script>
+  /* Cek sesi */
+  if (!sessionStorage.getItem("userLogin")) window.location.href = "index.html";
+
+  /* Enter untuk cari */
+  document.getElementById("inputDO").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") cariDO();
+  });
+
+  /* ===== FUNGSI CARI ===== */
+  function cariDO() {
+    var noDO = document.getElementById("inputDO").value.trim();
+    if (!noDO) {
+      tampilAlert("alert-cari", "Masukkan nomor Delivery Order terlebih dahulu!", "error");
+      return;
+    }
+
+    // dataTracking adalah OBJECT, bukan array → akses dengan bracket notation
+    var data = dataTracking[noDO];
+
+    if (!data) {
+      tampilAlert("alert-cari", "Nomor DO '" + noDO + "' tidak ditemukan dalam sistem.", "error");
+      document.getElementById("hasilTracking").style.display = "none";
+      return;
+    }
+
+    tampilAlert("alert-cari", "Data ditemukan untuk " + data.nama, "sukses");
+    renderHasil(data);
+  }
+
+  /* ===== RENDER HASIL ===== */
+  function renderHasil(d) {
+    var wrap = document.getElementById("hasilTracking");
+    wrap.style.display = "block";
+
+    // Tentukan badge status
+    var sc = "s-proses";
+    if (d.status === "Dikirim" || d.status === "Selesai") sc = "s-terkirim";
+    else if (d.status === "Dalam Perjalanan")             sc = "s-jalan";
+
+    // Hitung % progress (maks asumsi 6 step)
+    var pct = Math.min(Math.round((d.perjalanan.length / 6) * 100), 100);
+
+    wrap.innerHTML =
+      '<div class="hasil-tracking">' +
+
+        // Header
+        '<div class="tr-header">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">' +
+            '<div>' +
+              '<h3>' + d.nama + '</h3>' +
+              '<p>No. DO: <strong>' + d.nomorDO + '</strong></p>' +
+              '<span class="status-badge ' + sc + '">' + d.status + '</span>' +
+            '</div>' +
+            '<div style="text-align:right;font-size:.8rem;opacity:.82;">' +
+              '<p>' + d.ekspedisi + '</p>' +
+              '<p>' + d.tanggalKirim + '</p>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        // Progress bar
+        '<div class="progress-wrap">' +
+          '<div class="progress-label"><span>Progress Pengiriman</span><span>' + pct + '%</span></div>' +
+          '<div class="progress-track">' +
+            '<div class="progress-fill" id="progFill" style="width:0%"></div>' +
+          '</div>' +
+        '</div>' +
+
+        // Meta detail
+        '<div class="tr-meta">' +
+          '<div class="meta-item"><label>Ekspedisi</label><span>' + d.ekspedisi + '</span></div>' +
+          '<div class="meta-item"><label>Tgl Kirim</label><span>' + d.tanggalKirim + '</span></div>' +
+          '<div class="meta-item"><label>Kode Paket</label><span>' + d.paket + '</span></div>' +
+          '<div class="meta-item"><label>Total Bayar</label><span>' + d.total + '</span></div>' +
+        '</div>' +
+
+        // Timeline
+        '<div class="timeline-wrap">' +
+          '<h4>📍 Perjalanan Paket</h4>' +
+          '<ul class="tl-list">' + buatTimeline(d.perjalanan) + '</ul>' +
+        '</div>' +
+
+      '</div>';
+
+    // Animasi progress bar
+    setTimeout(function() {
+      var el = document.getElementById("progFill");
+      if (el) el.style.width = pct + "%";
+    }, 80);
+
+    wrap.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* ===== HELPER: Timeline ===== */
+  function buatTimeline(perjalanan) {
+    return perjalanan.map(function(item) {
+      return '<li class="tl-item">' +
+               '<div class="tl-ket">'   + item.keterangan + '</div>' +
+               '<div class="tl-waktu">🕐 ' + item.waktu + '</div>' +
+             '</li>';
+    }).join("");
+  }
+</script>
+</body>
+</html>

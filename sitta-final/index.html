@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — SITTA UT</title>
+  <!-- CSS Eksternal -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<main class="login-wrapper">
+  <div class="login-card">
+
+    <!-- Logo -->
+    <div class="login-logo">
+      <div class="logo-badge">📚</div>
+      <h1>SITTA</h1>
+      <p>Sistem Informasi Tiras &amp; Transaksi Bahan Ajar<br>Universitas Terbuka Bandung by : Ari Maulana</p>
+    </div>
+
+    <!-- Alert area -->
+    <div id="alert-login"></div>
+
+    <!-- Form Login (CSS Internal sebagai contoh ada di bawah) -->
+    <form id="formLogin" novalidate>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <div class="input-wrap">
+          <span class="ico">✉️</span>
+          <input type="email" id="email" placeholder="email@ut.ac.id" autocomplete="email" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <span class="ico">🔒</span>
+          <input type="password" id="password" placeholder="Masukkan password" required />
+        </div>
+      </div>
+
+      <!-- Link lupa password (buka modal) -->
+      <div class="link-lupa">
+        <button type="button" onclick="bukaModal('mLupa')">Lupa Password?</button>
+      </div>
+
+      <button type="submit" class="btn-primer">Masuk</button>
+    </form>
+
+    <!-- Link daftar -->
+    <p class="teks-daftar">
+      Belum punya akun? <button type="button" onclick="bukaModal('mDaftar')">Daftar di sini</button>
+    </p>
+
+    <!-- Demo hint /CSS inline -->
+    <div class="alert alert-info" style="margin-top:18px; font-size:.79rem;">
+      ℹ️ Demo: <strong>admin@ut.ac.id</strong> / <strong>admin123</strong>
+    </div>
+
+  </div>
+</main>
+
+
+<!-- ===== MODAL: Lupa Password ===== -->
+<div class="modal-overlay" id="mLupa" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>🔑 Lupa Password</h2>
+      <button class="modal-tutup" onclick="tutupModal('mLupa')">&times;</button>
+    </div>
+    <p style="font-size:.86rem; color:#718096; margin-bottom:16px;">
+      Masukkan email terdaftar. Link reset password akan dikirim ke email Anda.
+    </p>
+    <div class="form-group">
+      <label for="emailReset">Email Terdaftar</label>
+      <div class="input-wrap">
+        <span class="ico">✉️</span>
+        <input type="email" id="emailReset" placeholder="email@ut.ac.id" />
+      </div>
+    </div>
+    <div id="alert-lupa"></div>
+    <div style="display:flex; gap:10px; margin-top:8px;">
+      <button class="btn-sekunder" onclick="tutupModal('mLupa')">Batal</button>
+      <button class="btn-primer" onclick="kirimReset()" style="flex:1;">Kirim Instruksi</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== MODAL: Daftar Akun ===== -->
+<div class="modal-overlay" id="mDaftar" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>📝 Daftar Akun Baru</h2>
+      <button class="modal-tutup" onclick="tutupModal('mDaftar')">&times;</button>
+    </div>
+    <div class="form-group">
+      <label for="dNama">Nama Lengkap</label>
+      <div class="input-wrap"><span class="ico">👤</span>
+        <input type="text" id="dNama" placeholder="Nama Anda" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="dEmail">Email</label>
+      <div class="input-wrap"><span class="ico">✉️</span>
+        <input type="email" id="dEmail" placeholder="email@ut.ac.id" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="dPass">Password</label>
+      <div class="input-wrap"><span class="ico">🔒</span>
+        <input type="password" id="dPass" placeholder="Min. 8 karakter" />
+      </div>
+    </div>
+    <div id="alert-daftar"></div>
+    <div style="display:flex; gap:10px; margin-top:8px;">
+      <button class="btn-sekunder" onclick="tutupModal('mDaftar')">Batal</button>
+      <button class="btn-primer" onclick="prosesDaftar()" style="flex:1;">Daftar Sekarang</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- CSS Internal -->
+<style>
+  /* Tambahan khusus halaman login saja */
+  .login-card form { margin-top: 4px; }
+</style>
+
+<script src="js/data.js"></script>
+<script src="js/script.js"></script>
+<script>
+  /* ===== PROSES LOGIN ===== */
+  document.getElementById("formLogin").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    var email = document.getElementById("email").value.trim();
+    var pass  = document.getElementById("password").value;
+
+    if (!email || !pass) {
+      tampilAlert("alert-login", "Email dan password wajib diisi bro!", "error");
+      return;
+    }
+
+    // Cari user di dataPengguna (dari data.js dosen)
+    var user = dataPengguna.find(function(u) {
+      return u.email === email && u.password === pass;
+    });
+
+    if (!user) {
+      tampilAlert("alert-login", "Email atau password yang Anda masukkan salah bro!", "error");
+      return;
+    }
+
+    // Simpan ke sessionStorage lalu redirect
+    sessionStorage.setItem("userLogin", JSON.stringify(user));
+    window.location.href = "dashboard.html";
+  });
+
+  /* ===== LUPA PASSWORD ===== */
+  function kirimReset() {
+    var email = document.getElementById("emailReset").value.trim();
+    if (!email || !email.includes("@")) {
+      tampilAlert("alert-lupa", "Masukkan email yang valid!", "error");
+      return;
+    }
+    var ada = dataPengguna.some(function(u) { return u.email === email; });
+    if (!ada) {
+      tampilAlert("alert-lupa", "Email tidak terdaftar dalam sistem!", "error");
+      return;
+    }
+    tampilAlert("alert-lupa", "Instruksi reset berhasil dikirim ke " + email, "sukses");
+    setTimeout(function() { tutupModal("mLupa"); }, 2500);
+  }
+
+  /* ===== DAFTAR ===== */
+  function prosesDaftar() {
+    var nama = document.getElementById("dNama").value.trim();
+    var eml  = document.getElementById("dEmail").value.trim();
+    var pw   = document.getElementById("dPass").value;
+
+    if (!nama || !eml || !pw) { tampilAlert("alert-daftar", "Semua kolom wajib diisi!", "error"); return; }
+    if (pw.length < 8)        { tampilAlert("alert-daftar", "Password minimal 8 karakter!", "error"); return; }
+
+    tampilAlert("alert-daftar", "Pendaftaran berhasil! Silakan login dengan akun baru.", "sukses");
+    setTimeout(function() {
+      tutupModal("mDaftar");
+      document.getElementById("email").value = eml;
+    }, 2200);
+  }
+</script>
+</body>
+</html>
